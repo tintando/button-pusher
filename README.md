@@ -6,7 +6,7 @@ A parametric clip for a windsurf mast extension: you push it with a thumb and it
 
 The whole part is one signed-distance field. Swellings, ears, fillets and feet that organise themselves when the numbers change. Live browser preview. No build step, no dependencies. Watertight STL straight out of the page.
 
-<img src="docs/media/hero.png" alt="The preview drawn as an engineering view: the ochre clip on a see-through teal extension tube, the button and the locator hole marked as labelled points, dimension lines for the tube diameter, shell height and bare metal between the features, with the dimension sliders and the readout beside it" width="75%">
+<img src="docs/media/hero.png" alt="The preview drawn as an engineering view: the ochre clip on a see-through teal extension tube, the button and the locator hole marked as labelled points, dimension lines for the tube diameter, shell height and bare metal between the features, with the dimension sliders beside it" width="75%">
 
 Try it in a browser: **https://button-pusher.tintan.do/**
 
@@ -156,7 +156,7 @@ A peg's **diameter is measured across the widest point of its chamfer**, which i
 
 **Below the bottom edge.** `z = 0` is the bottom edge of the shell, but the print bed is wherever the part actually stops. That is `z = 0` right up until a peg hangs below the shell, which is what *shell offset* does if you slide it far enough: the pusher ends up on an ear of its own, the same swelling that carries the locator when it runs off the top. The bed then drops to clear the lowest peg by the *grown-end overshoot*, the ends come down with it, and the part prints on three feet, the ear at the back and an end at each side. The stretch of bottom edge in between floats off the bed and prints as a short bridge, which is the price of putting a peg down there. The descent to the bed is given no more run than it has drop, so it stays near 45 degrees or steeper instead of lying back into a shallow overhang, and everything that does reach the bed is trimmed flat and chamfered.
 
-![The pusher hanging below the shell on an ear of its own, with both ends grown down to stand level with it and the readout explaining the 10.7 mm drop](docs/media/grown-feet.png)
+![The pusher hanging below the shell on an ear of its own, with both ends grown down to stand level with it](docs/media/grown-feet.png)
 
 **Meshing.** Naive surface nets: one vertex per grid cell that straddles the surface, quads around every sign-changing grid edge. Short, watertight, and smooth enough for a field that is already smooth. Normals come from the field's own gradient rather than from the triangles, so the surface stays smooth at any grid size. It runs in a worker, so dragging a slider never blocks the page, and the export path is the same mesher at 0.3 mm: a real export of the 47 mm clip comes out at about 238,000 triangles.
 
