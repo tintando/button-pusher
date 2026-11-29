@@ -166,7 +166,10 @@ controls.addEventListener('pointerout', (e) => {
 // ------------------------------------------------------------ page actions
 const readoutBox = document.getElementById('readoutBox');
 readoutBox.open = lsGet(OPEN) !== 'no';
-readoutBox.addEventListener('toggle', () => lsSet(OPEN, readoutBox.open ? 'yes' : 'no'));
+// On the widest sheet a shut readout folds into a tab on the right edge.
+const readoutShut = () => document.body.classList.toggle('ro-shut', !readoutBox.open);
+readoutShut();
+readoutBox.addEventListener('toggle', () => { readoutShut(); lsSet(OPEN, readoutBox.open ? 'yes' : 'no'); });
 
 const hints = document.getElementById('hints');
 hints.checked = lsGet(NOTES) !== 'focus';
