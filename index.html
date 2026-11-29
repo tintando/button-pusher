@@ -4,63 +4,92 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Mast-base button pusher</title>
+<script>
+  // Before first paint, so a stored theme never flashes the other one.
+  try { const t = localStorage.getItem('button-pusher/theme'); if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t; } catch {}
+</script>
+<link rel="preload" href="./vendor/fonts/ibm-plex-sans-regular.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="./vendor/fonts/ibm-plex-mono-medium.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="./src/style.css">
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><text y='26' font-size='26'>🪁</text></svg>">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><path d='M6 26 A12 12 0 1 1 26 26' fill='none' stroke='%23d79b3c' stroke-width='5'/><circle cx='16' cy='9' r='4' fill='%23405fc7'/></svg>">
 <script type="importmap">{"imports":{"three":"./vendor/three.module.js"}}</script>
 </head>
 <body>
-<aside id="panel">
-  <header>
+<header id="top">
+  <div class="titles">
     <h1>Mast-base button pusher</h1>
-    <p class="sub">Parametric clip. Every number is live.</p>
-    <div class="row">
-      <button id="reset" class="ghost" title="Back to the starting point in the spec">Reset</button>
-      <button id="copy" class="ghost" title="Copy the current settings as JSON">Copy</button>
-      <button id="paste" class="ghost" title="Paste settings JSON">Paste</button>
-      <label class="chk" title="Show the note under each control"><input type="checkbox" id="hints" checked> hints</label>
+    <p class="meta">Parametric clip for a windsurf mast extension · every number is live · STL out of the page</p>
+  </div>
+  <div class="actions">
+    <button id="reset" class="btn" disabled>Reset</button>
+    <button id="copy" class="btn">Copy</button>
+    <button id="paste" class="btn" aria-expanded="false" aria-controls="pasteRow">Paste</button>
+    <label class="chk"><input type="checkbox" id="hints" checked><span class="box" aria-hidden="true"></span>all notes</label>
+    <span class="seg" role="radiogroup" aria-label="Theme">
+      <label><input type="radio" name="theme" value="light"><span>light</span></label><i>·</i><label><input type="radio" name="theme" value="dark"><span>dark</span></label><i>·</i><label><input type="radio" name="theme" value="auto"><span>auto</span></label>
+    </span>
+  </div>
+  <form id="pasteRow" hidden>
+    <label for="pasteText">Settings JSON</label>
+    <input id="pasteText" type="text" autocomplete="off" spellcheck="false" placeholder="paste what Copy gave you">
+    <button class="btn" type="submit">Apply</button>
+    <button class="btn" type="button" id="pasteCancel">Cancel</button>
+    <span id="pasteErr" class="note bad" role="alert"></span>
+  </form>
+</header>
+
+<main id="sheet">
+  <section id="viewFrame" class="frame" aria-label="Preview">
+    <span class="clabel">Preview</span>
+    <div id="toolbar">
+      <div class="tgroup">
+        <span class="tlabel">tube</span>
+        <span class="seg" role="radiogroup" aria-label="Tube">
+          <label><input type="radio" name="tubeMode" value="solid"><span>solid</span></label><i>·</i><label><input type="radio" name="tubeMode" value="see" checked><span>see-through</span></label><i>·</i><label><input type="radio" name="tubeMode" value="off"><span>hidden</span></label>
+        </span>
+      </div>
+      <div class="tgroup">
+        <label class="chk"><input type="checkbox" id="showGear" checked><span class="box" aria-hidden="true"></span>button &amp; hole</label>
+        <label class="chk"><input type="checkbox" id="showBed" checked><span class="box" aria-hidden="true"></span>print bed</label>
+        <label class="chk"><input type="checkbox" id="section"><span class="box" aria-hidden="true"></span>section</label>
+        <label class="chk"><input type="checkbox" id="spin"><span class="box" aria-hidden="true"></span>spin</label>
+      </div>
+      <div class="tgroup">
+        <span class="tlabel">mesh grid</span>
+        <span class="nowrap"><span class="seg mono" role="radiogroup" aria-label="Mesh grid">
+          <label><input type="radio" name="quality" value="1.0"><span>1.0</span></label><i>·</i><label><input type="radio" name="quality" value="0.7" checked><span>0.7</span></label><i>·</i><label><input type="radio" name="quality" value="0.5"><span>0.5</span></label><i>·</i><label><input type="radio" name="quality" value="0.35"><span>0.35</span></label>
+        </span><span class="unit">mm</span></span>
+      </div>
+      <button id="stl" class="btn primary">↓ Download STL</button>
     </div>
-  </header>
-  <div id="controls"></div>
-  <footer>
-    <details id="readoutBox">
-      <summary>What came out<span id="msgCount"></span></summary>
+    <div id="view">
+      <svg id="overlay" aria-hidden="true"></svg>
+    </div>
+    <div id="viewFoot">
+      <div id="legend">
+        <span><i class="sw sw-clip"></i>clip</span>
+        <span><i class="sw sw-tube"></i>extension tube</span>
+        <span><i class="dot dot-button"></i>button</span>
+        <span><i class="dot dot-hole"></i>locator hole</span>
+        <span class="sec-only"><i class="sw-cut"></i>section plane</span>
+      </div>
+      <p class="statusline"><span id="statusDot" class="sdot"></span><span id="status">starting</span></p>
+    </div>
+  </section>
+
+  <section id="controlsFrame" class="frame" aria-label="Dimensions">
+    <span class="clabel">Dimensions</span>
+    <div id="controls"></div>
+  </section>
+
+  <section id="readoutFrame" class="frame" aria-label="What came out">
+    <span class="clabel">What came out</span>
+    <details id="readoutBox" open>
+      <summary><span class="gh">Readout</span><span id="msgCount" class="meta"></span><span class="tw" aria-hidden="true"></span></summary>
       <div id="readout"></div>
       <div id="messages"></div>
     </details>
-  </footer>
-</aside>
-
-<main>
-  <div id="view"></div>
-  <div id="toolbar">
-    <label class="sel">tube
-      <select id="tubeMode">
-        <option value="solid">solid</option>
-        <option value="see" selected>see-through</option>
-        <option value="off">hidden</option>
-      </select>
-    </label>
-    <label class="chk"><input type="checkbox" id="showGear" checked> button &amp; hole</label>
-    <label class="chk"><input type="checkbox" id="showBed" checked> print bed</label>
-    <label class="chk"><input type="checkbox" id="section"> section</label>
-    <label class="chk"><input type="checkbox" id="spin"> spin</label>
-    <span class="sep"></span>
-    <label class="sel">detail
-      <select id="quality">
-        <option value="1.0">coarse</option>
-        <option value="0.7" selected>normal</option>
-        <option value="0.5">fine</option>
-        <option value="0.35">very fine</option>
-      </select>
-    </label>
-    <span class="sep"></span>
-    <button id="stl">Download STL</button>
-    <span id="status"></span>
-  </div>
-  <div id="legend">
-    <span><i style="background:#e0b070"></i>clip</span>
-    <span><i style="background:#8d949c"></i>extension tube</span>
-  </div>
+  </section>
 </main>
 <script type="module" src="./src/app.js"></script>
 </body>

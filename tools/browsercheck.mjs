@@ -101,9 +101,10 @@ ok.push('readout collapse: ' + await evaluate(
 await shoot('page-readout-closed');
 await evaluate("document.querySelector('#readoutBox summary').click()");
 
-const setSel = (id, v) => evaluate(
-  `(()=>{const s=document.getElementById('${id}');s.value='${v}';`
-  + `s.dispatchEvent(new Event('change',{bubbles:true}));return s.value})()`);
+// the view mode is a segmented line of radios now, not a select
+const setSel = (name, v) => evaluate(
+  `(()=>{const r=document.querySelector('input[name=${name}][value="${v}"]');r.click();`
+  + `return document.querySelector('input[name=${name}]:checked').value})()`);
 
 // the tube controls are preview only: they must not re-mesh anything
 {
