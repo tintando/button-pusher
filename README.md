@@ -226,7 +226,7 @@ button-pusher/
     └── media/              # the images in this README, and their shot list
 ```
 
-`vendor/` is 1.3 MB of three.js and 120 kB of IBM Plex in the repository, and that is deliberate rather than lazy. It is what makes `git clone && npm start` the whole of the setup: no install step, no lock file, no network, and a preview that still runs on a laptop at the beach with no signal. An import map in `index.html` points the bare specifier `three` at `vendor/three.module.js`, so the source imports it by name exactly as it would from `node_modules`. Pinning one revision is also the only thing a project with no build step can do: there is no bundler to resolve a version range, so there is no range to resolve.
+`vendor/` is 1.3 MB of three.js and 370 kB of IBM Plex in the repository, and that is deliberate rather than lazy. It is what makes `git clone && npm start` the whole of the setup: no install step, no lock file, no network, and a preview that still runs on a laptop at the beach with no signal. An import map in `index.html` points the bare specifier `three` at `vendor/three.module.js`, so the source imports it by name exactly as it would from `node_modules`. Pinning one revision is also the only thing a project with no build step can do: there is no bundler to resolve a version range, so there is no range to resolve.
 
 `out/` is the opposite case and is not in the repository. It is 4.7 MB of renders, cross-sections and screenshots written by the tools, all of it regenerable in seconds by `npm run render`, so it is in `.gitignore` along with exported `.stl` files.
 
@@ -240,4 +240,4 @@ MIT, see [LICENSE](LICENSE).
 
 `vendor/three.module.js` and `vendor/OrbitControls.js` are three.js r170, copyright 2010-2024 Three.js Authors, and are redistributed here under their own MIT licence rather than covered by the copyright line above.
 
-`vendor/fonts/` holds IBM Plex Sans and IBM Plex Mono, copyright 2017 IBM Corp., subset to Latin and the symbols the page uses and converted to woff2. They are under the SIL Open Font License 1.1, whose text is in [`vendor/fonts/OFL.txt`](vendor/fonts/OFL.txt).
+`vendor/fonts/` holds IBM Plex Sans and IBM Plex Mono, copyright 2017 IBM Corp., as IBM's own woff2 files, unmodified (from `@ibm/plex-sans` 2.0.0 and `@ibm/plex-mono` 2.5.0). They are under the SIL Open Font License 1.1, whose text is in [`vendor/fonts/OFL.txt`](vendor/fonts/OFL.txt).
