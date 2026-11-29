@@ -6,7 +6,7 @@ A parametric clip for a windsurf mast extension: you push it with a thumb and it
 
 The whole part is one signed-distance field. Swellings, ears, fillets and feet that organise themselves when the numbers change. Live browser preview. No build step, no dependencies. Watertight STL straight out of the page.
 
-<img src="docs/media/hero.png" alt="The preview: the amber clip sitting on a see-through extension tube, the gear measurements on the left and the computed readout underneath" width="75%">
+<img src="docs/media/hero.png" alt="The preview drawn as an engineering view: the ochre clip on a see-through teal extension tube, the button and the locator hole marked as labelled points, dimension lines for the tube diameter, shell height and bare metal between the features, with the dimension sliders beside it" width="75%">
 
 Try it in a browser: **https://button-pusher.tintan.do/**
 
@@ -32,14 +32,15 @@ The brief this was built to, in plain words and with no geometry in it, is [`doc
 
 ## Features
 
-- **Every dimension is live**: 42 parameters in seven groups, each with its range and its own note, and the whole control panel is generated from one list
+- **Every dimension is live**: 42 parameters in seven groups, each a ruler with its range, its default marked and a one-line note, and the whole control panel is generated from one list
 - **Fit to your own gear**: tube diameter, button and locator-hole diameters, and the bare metal between them, measured the way you can actually measure them
 - **Pegs sized apart from the features they enter**: chase a fit by taking a peg down a tenth without anything else in the part moving
 - **Self-organising supports**: a peg near the shell's edge bulges it, a peg past the edge gets a rounded ear on a spreading root, and a peg below the shell drops the print bed and stands the part on three feet
 - **A wall that stays the wall**: measured square to the outer face rather than radially, so it holds its thickness where the shell leans off parallel and round the whole turn of the lip
 - **A lip walked as a chain of arcs**: curl and radius, both measured against the tube, with the turn easing in so there is no curvature step to catch the light
 - **A preview tube with the gear drilled into it**: the button and the locator hole as real bores through a real wall, so what you are judging is the fit and not a picture of it
-- **A readout, not just a render**: overall size, peg clearances, push travel against the air gap, how far each lip hooks past the tube, how far the ends had to grow, volume and mass in TPU
+- **A readout, not just a render**: overall size, peg clearances, push travel against the air gap, how far each lip hooks past the tube, how far the ends had to grow, volume and mass in TPU, with the values that can fail judged in green, amber or red
+- **An engineering view**: the clip, the tube, the button and the locator hole each keep one colour across the drawing, the controls and the readout, with live dimension lines, a scale bar and a hatched section through the pegs
 - **Warnings with reasons**: the preview says when the shell will bottom out before the button is down, when a peg will catch the rim of its hole, when neither lip hooks far enough to hold, and what to change
 - **A two-minute test piece**: a short slice of the same shell carrying both bumps, for checking gap, spacing and whether the locator finds its hole
 - **STL export at 0.3 mm**, meshed in a worker so the page stays live, named after the settings that produced it
@@ -55,7 +56,7 @@ cd button-pusher
 npm start                # http://localhost:8173/
 ```
 
-`server.mjs` is Node's own `http` module serving the directory, and the page opens on the default clip already meshed. Drag any slider and it rebuilds: 150 to 550 ms at the default 0.7 mm grid on an Intel Core i5-13400F, about two seconds at the finest. **Download STL** re-meshes at 0.3 mm and saves the file.
+`server.mjs` is Node's own `http` module serving the directory, and the page opens on the default clip already meshed. Drag any slider and it rebuilds: 150 to 550 ms at the default 0.7 mm grid on an Intel Core i5-13400F, about two seconds at the finest. **↓ Download STL** re-meshes at 0.3 mm and saves the file.
 
 The offline tools need no server:
 
@@ -68,24 +69,26 @@ npm run render           # sphere-traced views straight off the field -> out/
 
 1. **Measure your extension.** Tube diameter, across the button, across the locator hole beside it, and the bare metal between the two features, straight up the tube. Four numbers with a caliper.
 2. **Put them in the *Fit to your gear* group.** The pegs are placed from the feature measurements; the peg diameters are separate numbers, so changing one never moves anything else.
-3. **Read the readout.** *Push travel* has to be less than the air gap or the shell bottoms out on the tube before the button is down. *Lip hook past the tube* is what holds the clip on: under a millimetre the preview flags it, and under 0.3 mm it warns that friction rather than geometry is doing the holding.
+3. **Read the readout.** *Push travel / air gap* has to keep the travel below the gap or the shell bottoms out on the tube before the button is down. *Lip hook past the tube* is what holds the clip on: under a millimetre it turns amber, and under 0.3 mm it turns red with a warning that friction rather than geometry is doing the holding. Peg clearances are judged the same way, and every warning is repeated in red under the readout with what to change.
 4. **Print the test piece.** Turn on *Test piece* for a short slice of the same shell carrying both bumps. Two minutes on the bed, and it tells you nearly everything: the gap, the spacing, and whether the locator finds its hole.
 5. **Print the real one**, standing upright, no supports. Then push it.
 
 ![The printed clip slid onto a mast extension, one thumb push on it, and the mast base dropping off the extension onto the cardboard with its pin standing up](docs/media/clip-in-use.gif)
 
+The preview is drawn like a technical drawing on white, or on deep navy with the dark theme. The clip is ochre, the extension tube teal, the button a cobalt point and the locator hole a violet one, and those colours follow each thing into the sliders and the readout. Dimension lines for the tube diameter, the shell height and the bare metal between the two features follow the numbers, and the one belonging to the slider in use turns rose. Rose always means *changed*: a slider value off its default, the default's tick on its ruler, the count of changed numbers in each group, and the Reset button.
+
 The toolbar over the viewport is all preview, and none of it reaches the part:
 
 | Control | What it does |
 |---|---|
-| **tube** | Solid, see-through or hidden. See-through is what lets you watch a peg sit in its hole |
-| **button & hole** | Drills the two gear features through the tube's wall, or leaves a plain tube |
+| **tube** | `solid · see-through · hidden`. See-through is what lets you watch a peg sit in its hole |
+| **button & hole** | Drills the two gear features through the tube's wall and marks them, or leaves a plain tube |
 | **print bed** | The grid the part actually stands on, which is not always `z = 0` |
-| **section** | Cuts both the clip and the tube on the plane through the pegs |
+| **section** | Cuts both the clip and the tube on the plane through the pegs, with the cut faces hatched and the plane outlined in rose |
 | **spin** | Turns the model slowly, for looking at a blend from every side |
-| **detail** | Meshing grid, from 1.0 mm down to 0.35 mm. Export is always 0.3 mm whatever this says |
+| **mesh grid** | `1.0 · 0.7 · 0.5 · 0.35` mm. Export is always 0.3 mm whatever this says |
 
-Settings persist in `localStorage`, and **Copy** and **Paste** move them as JSON. **Reset** goes back to the starting point in the brief.
+Settings persist in `localStorage`, and **Copy** and **Paste** move them as JSON; Paste opens a field under the header rather than a dialog. **Reset** goes back to the starting point in the brief and names how many numbers it will put back. **all notes** prints the one-line note under every control, and turned off it shows only the note for the control in use. The theme is `light · dark · auto`, where auto follows the system.
 
 <details>
 <summary>Settings saved by an older version</summary>
@@ -153,7 +156,7 @@ A peg's **diameter is measured across the widest point of its chamfer**, which i
 
 **Below the bottom edge.** `z = 0` is the bottom edge of the shell, but the print bed is wherever the part actually stops. That is `z = 0` right up until a peg hangs below the shell, which is what *shell offset* does if you slide it far enough: the pusher ends up on an ear of its own, the same swelling that carries the locator when it runs off the top. The bed then drops to clear the lowest peg by the *grown-end overshoot*, the ends come down with it, and the part prints on three feet, the ear at the back and an end at each side. The stretch of bottom edge in between floats off the bed and prints as a short bridge, which is the price of putting a peg down there. The descent to the bed is given no more run than it has drop, so it stays near 45 degrees or steeper instead of lying back into a shallow overhang, and everything that does reach the bed is trimmed flat and chamfered.
 
-![The pusher hanging below the shell on an ear of its own, with both ends grown down to stand level with it and the readout explaining the 10.7 mm drop](docs/media/grown-feet.png)
+![The pusher hanging below the shell on an ear of its own, with both ends grown down to stand level with it](docs/media/grown-feet.png)
 
 **Meshing.** Naive surface nets: one vertex per grid cell that straddles the surface, quads around every sign-changing grid edge. Short, watertight, and smooth enough for a field that is already smooth. Normals come from the field's own gradient rather than from the triangles, so the surface stays smooth at any grid size. It runs in a worker, so dragging a slider never blocks the page, and the export path is the same mesher at 0.3 mm: a real export of the 47 mm clip comes out at about 238,000 triangles.
 
@@ -204,8 +207,9 @@ button-pusher/
 │   ├── mesh.js             # surface nets, field normals, binary STL
 │   ├── tube.js             # the preview tube: a section of tube with the gear holes drilled through
 │   ├── worker.js           # meshing off the main thread
-│   ├── app.js              # viewer, controls, export
-│   └── style.css
+│   ├── app.js              # controls, readout, export
+│   ├── view.js             # the engineering view: shading, section, dimensions, points
+│   └── style.css           # the design tokens, light and dark
 ├── tools/
 │   ├── check.mjs           # 38 parameter sets, meshed and measured
 │   ├── tubecheck.mjs       # the preview tube, meshed and measured
@@ -213,7 +217,7 @@ button-pusher/
 │   ├── slice.mjs           # cross-sections and a gap-by-angle table
 │   ├── browsercheck.mjs    # drives the real page in headless Chrome
 │   └── png.mjs             # PNG encoder, so the renderers need no library
-├── vendor/                 # three.js r170 and OrbitControls, checked in on purpose
+├── vendor/                 # three.js r170, OrbitControls and IBM Plex, checked in on purpose
 ├── .github/workflows/
 │   ├── ci.yaml             # the checks below
 │   └── pages.yaml          # the same gate, then the page, src/ and vendor/ to Cloudflare Pages
@@ -222,16 +226,18 @@ button-pusher/
     └── media/              # the images in this README, and their shot list
 ```
 
-`vendor/` is 1.3 MB of three.js in the repository, and that is deliberate rather than lazy. It is what makes `git clone && npm start` the whole of the setup: no install step, no lock file, no network, and a preview that still runs on a laptop at the beach with no signal. An import map in `index.html` points the bare specifier `three` at `vendor/three.module.js`, so the source imports it by name exactly as it would from `node_modules`. Pinning one revision is also the only thing a project with no build step can do: there is no bundler to resolve a version range, so there is no range to resolve.
+`vendor/` is 1.3 MB of three.js and 370 kB of IBM Plex in the repository, and that is deliberate rather than lazy. It is what makes `git clone && npm start` the whole of the setup: no install step, no lock file, no network, and a preview that still runs on a laptop at the beach with no signal. An import map in `index.html` points the bare specifier `three` at `vendor/three.module.js`, so the source imports it by name exactly as it would from `node_modules`. Pinning one revision is also the only thing a project with no build step can do: there is no bundler to resolve a version range, so there is no range to resolve.
 
 `out/` is the opposite case and is not in the repository. It is 4.7 MB of renders, cross-sections and screenshots written by the tools, all of it regenerable in seconds by `npm run render`, so it is in `.gitignore` along with exported `.stl` files.
 
 ## Built with
 
-Plain ES modules in a browser, and Node's standard library everywhere else. three.js r170 for the viewport, vendored. No framework, no bundler, no transpiler, no test runner, no CAD kernel, and an empty dependency list: `package.json` has four scripts in it and nothing to install. The offline renderer writes its own PNGs, the browser driver talks to Chrome over the DevTools protocol using Node's built-in `fetch` and `WebSocket`, and the server is thirty-five lines of `node:http`.
+Plain ES modules in a browser, and Node's standard library everywhere else. three.js r170 for the viewport and IBM Plex Sans and Mono for the type, both vendored. No framework, no bundler, no transpiler, no test runner, no CAD kernel, and an empty dependency list: `package.json` has four scripts in it and nothing to install. The offline renderer writes its own PNGs, the browser driver talks to Chrome over the DevTools protocol using Node's built-in `fetch` and `WebSocket`, and the server is thirty-seven lines of `node:http`.
 
 ## License
 
 MIT, see [LICENSE](LICENSE).
 
 `vendor/three.module.js` and `vendor/OrbitControls.js` are three.js r170, copyright 2010-2024 Three.js Authors, and are redistributed here under their own MIT licence rather than covered by the copyright line above.
+
+`vendor/fonts/` holds IBM Plex Sans and IBM Plex Mono, copyright 2017 IBM Corp., as IBM's own woff2 files, unmodified (from `@ibm/plex-sans` 2.0.0 and `@ibm/plex-mono` 2.5.0). They are under the SIL Open Font License 1.1, whose text is in [`vendor/fonts/OFL.txt`](vendor/fonts/OFL.txt).
