@@ -231,6 +231,17 @@ h1 { margin: 0; font: 600 30px/36px var(--sans); }
 /* the widest sheet fills the window exactly, and each column scrolls on its own */
 @media (min-width: 1801px) {
   body { display: flex; flex-direction: column; height: 100vh; min-height: 720px; }
+  /* the readout slides out of the right edge and folds back into a tab */
+  #sheet { transition: grid-template-columns 220ms ease-out; }
+  body.ro-shut #sheet { grid-template-columns: minmax(0, 1fr) 420px 44px; }
+  body.ro-shut #readoutFrame { cursor: pointer; }
+  body.ro-shut #readoutFrame .clabel { display: none; }
+  body.ro-shut #readoutFrame details { overflow: hidden; }
+  body.ro-shut #readoutBox > summary {
+    writing-mode: vertical-rl; flex: 1; align-items: center; gap: 14px; padding: 16px 0;
+  }
+  body.ro-shut #readoutBox > summary .tw { order: -1; margin: 0 0 4px; text-orientation: upright; }
+  body.ro-shut #readoutBox > summary .tw::after { content: "\2039"; }
 }
 #viewFrame { grid-area: view; }
 #controlsFrame { grid-area: controls; }
