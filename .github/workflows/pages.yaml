@@ -39,7 +39,7 @@ jobs:
       # loaded by relative path, so it works at the root of
       # button-pusher.tintan.do. Those three and 404.html are copied out as
       # they are, and the tools, docs and local server stay out of the site.
-      - run: mkdir _site && cp -r index.html 404.html src vendor _site/
+      - run: mkdir _site && cp -r index.html 404.html favicon.svg favicon.ico apple-touch-icon.png og.png src vendor _site/
 
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
