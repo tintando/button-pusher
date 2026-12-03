@@ -158,6 +158,9 @@ button, input { font: inherit; color: inherit; }
 }
 h1 { margin: 0; font: 600 30px/36px var(--sans); }
 #top .meta { margin: 4px 0 0; }
+.credit { flex: none; padding: 0 24px 24px; }
+.credit .meta { margin: 0; }
+.credit a { color: inherit; }
 .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; }
 #pasteRow {
   flex-basis: 100%; display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 12px;
